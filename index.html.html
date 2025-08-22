@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Teej Celebration!</title>
+    <style>
+        /* --- General Setup & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+        :root {
+            --dark-bg: #0d0221;
+            --navy-bg: #0f084b;
+            --magenta: #ff00ff;
+            --cyan: #00ffff;
+            --gold: #ffd700;
+            --whatsapp-green: #25D366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden; /* Prevents all scrolling */
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            background-color: var(--dark-bg);
+        }
+
+        /* --- Landing Screen (Before Reveal) --- */
+        #landing-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite, zoomInOut 8s ease-in-out infinite alternate;
+            transition: opacity 1.5s ease-out;
+            z-index: 100;
+        }
+
+        #landing-screen h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        #reveal-button {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            animation: neonGlow 1.5s infinite alternate;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        #reveal-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px var(--magenta), 0 0 50px var(--cyan);
+        }
+
+        /* --- Main Celebration Page --- */
+        #main-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 5px 1rem;
+            background: linear-gradient(135deg, var(--dark-bg), var(--navy-bg));
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease-in;
+            z-index: 50;
+        }
+
+        /* --- Ad Container Styling --- */
+        .ad-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        /* --- Pop-up Ad Container --- */
+        #popup-ad-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none; /* Hidden by default, shown via JS */
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 10px;
+            backdrop-filter: blur(3px);
+        }
+
+        #popup-ad-content {
+            position: relative;
+            background-color: var(--dark-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            padding: 20px;
+            padding-top: 30px; /* Space for close button */
+            text-align: center;
+        }
+
+        #close-ad-button {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: var(--magenta);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 31px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+        #close-ad-button:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* Happy Teej Text Styling */
+        .happy-teej-text {
+            font-size: clamp(2rem, 7vw, 5rem);
+            font-weight: 700;
+            position: relative;
+            z-index: 10;
+            animation: discoLights 5s linear infinite, blinking 2s infinite;
+        }
+
+        .happy-teej-text::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150%;
+            height: 150%;
+            background: linear-gradient(45deg, var(--magenta), var(--cyan));
+            filter: blur(50px);
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.7;
+            animation: gradientGlow 6s infinite alternate;
+        }
+        
+        /* teej.gif Image Styling */
+        .teej-image-container {
+            position: relative;
+            width: clamp(200px, 50vw, 350px);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        #teej-gif {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            display: block;
+        }
+
+        .teej-image-container::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 5%;
+            width: 90%;
+            height: 30px;
+            background: linear-gradient(90deg, var(--magenta), var(--cyan), var(--gold));
+            filter: blur(25px);
+            opacity: 0.6;
+            animation: gradientGlow 5s infinite alternate;
+            z-index: -1;
+        }
+
+        /* Greeting Message Styling */
+        .greeting-message {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.75rem;
+            border-radius: 15px;
+            text-align: center;
+            font-size: clamp(0.9rem, 2vw, 1.3rem);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .greeting-message::before {
+             content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, var(--gold), transparent 30%);
+            animation: rotate 4s linear infinite;
+        }
+
+        #name-display {
+            font-weight: 700;
+            animation: colorChange 4s linear infinite, blinking 3s infinite alternate, gentleZoom 5s infinite alternate;
+        }
+
+        /* Input & Share Section */
+        .interactive-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: clamp(300px, 80vw, 500px);
+            align-items: center;
+        }
+
+        .input-group {
+            width: 100%;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            transition: box-shadow 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+        
+        textarea.input-field {
+            resize: none;
+            height: 50px;
+        }
+
+        /* Buttons Styling */
+        .gift-button, .share-button {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .gift-button {
+            background: linear-gradient(45deg, var(--magenta), #c0392b);
+            color: white;
+            border: none;
+            animation: pulseGlow 2s infinite, bounce 3s infinite;
+        }
+        
+        .gift-button .hand-icon {
+            display: inline-block;
+            animation: pointDown 1s infinite alternate;
+        }
+        
+        .share-button {
+            background-color: var(--whatsapp-green);
+            color: white;
+            border: none;
+        }
+        
+        .share-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--whatsapp-green);
+        }
+
+        /* --- Animations & Effects --- */
+        .particle-container, .falling-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+        
+        .particle, .flower, .balloon {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .flower {
+            font-size: 1.5rem;
+            animation: fall linear forwards;
+        }
+        
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            width: 50px;
+            height: 60px;
+            background-color: rgba(255, 0, 255, 0.6);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: drift 10s linear infinite;
+        }
+
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- Keyframes --- */
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes zoomInOut { from { transform: scale(1); } to { transform: scale(1.1); } }
+        @keyframes neonGlow { from { box-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px var(--magenta), 0 0 20px var(--magenta); } to { box-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px var(--cyan), 0 0 40px var(--cyan); } }
+        @keyframes discoLights { 0% { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); } 25% { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); } 50% { color: var(--gold); text-shadow: 0 0 10px var(--gold); } 75% { color: #39ff14; text-shadow: 0 0 10px #39ff14; } 100% { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); } }
+        @keyframes blinking { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        @keyframes gradientGlow { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.2); opacity: 0.8; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes rotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes colorChange { 0% { color: var(--magenta); } 50% { color: var(--cyan); } 100% { color: var(--magenta); } }
+        @keyframes gentleZoom { from { transform: scale(1); } to { transform: scale(1.03); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 10px var(--magenta); } 50% { box-shadow: 0 0 30px var(--magenta); } 100% { box-shadow: 0 0 10px var(--magenta); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+        @keyframes pointDown { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        @keyframes drift { from { transform: translateY(0) translateX(0) rotate(0deg); } to { transform: translateY(-120vh) translateX(50px) rotate(20deg); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Audio element for background music -->
+    <audio id="teej-music" loop src="teej.mp3"></audio>
+
+    <!-- Effect Containers -->
+    <div class="particle-container" id="particle-container"></div>
+    <div class="falling-container" id="falling-container"></div>
+
+    <!-- 1. Initial Landing Screen -->
+    <div id="landing-screen">
+        <h1>Special Teej message waiting for you</h1>
+        <button id="reveal-button">Click to Reveal</button>
+    </div>
+
+    <!-- 2. Main Celebration Page -->
+    <div id="main-celebration">
+
+        <!-- ======== TOP AD PLACEMENT ======== -->
+        <div class="ad-container" id="ad-container-top">
+            <script type="text/javascript">
+                atOptions = { 'key' : '3b3baa6cf3f65c930bee58996e98d231', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/3b3baa6cf3f65c930bee58996e98d231/invoke.js"></script>
+        </div>
+        
+        <!-- Main Content -->
+        <h1 class="happy-teej-text">Happy Teej</h1>
+        <div class="teej-image-container">
+            <img id="teej-gif" src="teej.gif" alt="Happy Teej Animation">
+        </div>
+        <div class="greeting-message">
+            <p><span id="name-display">Someone</span> wishes you: <span id="message-display">Happy Happy Teej for you</span></p>
+        </div>
+        <div class="interactive-section">
+            <div class="input-group">
+                <input type="text" id="name-input" class="input-field" placeholder="Enter your name">
+            </div>
+             <textarea id="message-input" class="input-field" placeholder="Type your message"></textarea>
+            <!-- 🔥🔥 PASTE YOUR AMAZON AFFILIATE LINK BELOW 🔥🔥 -->
+            <a href="YOUR_AFFILIATE_LINK" target="_blank" class="gift-button">
+                Special Teej Gifts <span class="hand-icon">👇</span>
+            </a>
+            <button class="share-button" id="share-button">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="white"><path d="M0 0h24v24H0z" fill="none"/><path d="M.05 12.02c0 6.63 5.37 12 12 12s12-5.37 12-12-5.37-12-12-12-12 5.37-12 12zm2.96-3.79c.32-.54.69-1.03 1.1-1.45.04-.04.08-.09.13-.13.8-.8 1.84-1.22 2.94-1.22h.01c.11 0 .21.01.32.02.43.05.85.16 1.25.33.15.06.3.14.44.22.25.13.48.28.71.45.22.16.43.34.64.53s.4.38.58.59c.5.56.89 1.22 1.13 1.94.04.13.08.26.11.39s.05.26.07.4c.01.07.02.13.03.2.03.2.04.4.04.61 0 .84-.23 1.65-.67 2.37-.19.32-.4.62-.64.9-.13.15-.26.29-.4.43-.63.63-1.42 1.07-2.3 1.34-.34.1-.68.18-1.04.22-.18.02-.37.03-.55.03-.22 0-.44-.01-.65-.04-.4-.05-.79-.16-1.16-.32-.2-.08-.39-.18-.58-.29-.29-.16-.56-.35-.81-.56-.49-.42-.89-.93-1.19-1.5-.11-.21-.2-.42-.29-.64-.09-.23-.17-.46-.23-.7-.03-.12-.06-.24-.08-.37-.03-.19-.05-.39-.05-.59 0-.25.02-.5.06-.74.01-.06.02-.12.03-.18zm4.76 3.14c.23.63.14 1.33-.24 1.86-.38.53-.98.78-1.6.64-.62-.14-1.08-.63-1.15-1.26-.07-.63.15-1.24.64-1.61.49-.37 1.15-.39 1.67-.06.27.17.47.43.59.73.04.1.07.21.09.31zm5-2.06c.23.63.14 1.33-.24 1.86-.38.53-.98.78-1.6.64-.62-.14-1.08-.63-1.15-1.26-.07-.63.15-1.24.64-1.61.49-.37 1.15-.39 1.67-.06.27.17.47.43.59.73.04.1.07.21.09.31z"/></svg>
+                Share on WhatsApp
+            </button>
+        </div>
+
+        <!-- ======== BOTTOM AD PLACEMENT ======== -->
+        <div class="ad-container" id="ad-container-bottom">
+            <script type="text/javascript">
+                atOptions = { 'key' : '3b3baa6cf3f65c930bee58996e98d231', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/3b3baa6cf3f65c930bee58996e98d231/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- ======== POP-UP AD ON SHARE CLICK (HIDDEN BY DEFAULT) ======== -->
+    <div id="popup-ad-container">
+        <div id="popup-ad-content">
+            <button id="close-ad-button">&times;</button>
+            <div id="new-ad-placement">
+                <!-- New ad script will be inserted here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Element Selection ---
+            const landingScreen = document.getElementById('landing-screen');
+            const revealButton = document.getElementById('reveal-button');
+            const mainCelebration = document.getElementById('main-celebration');
+            const teejMusic = document.getElementById('teej-music');
+            const nameInput = document.getElementById('name-input');
+            const messageInput = document.getElementById('message-input');
+            const nameDisplay = document.getElementById('name-display');
+            const messageDisplay = document.getElementById('message-display');
+            const shareButton = document.getElementById('share-button');
+            const particleContainer = document.getElementById('particle-container');
+            const fallingContainer = document.getElementById('falling-container');
+            // New ad elements
+            const popupAdContainer = document.getElementById('popup-ad-container');
+            const closeAdButton = document.getElementById('close-ad-button');
+            const newAdPlacement = document.getElementById('new-ad-placement');
+
+            // --- Audio API for Music-Reactive Effects ---
+            let audioContext, analyser, source, dataArray;
+            let isMusicPlaying = false;
+
+            function setupAudioContext() {
+                if(isMusicPlaying) return;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                source = audioContext.createMediaElementSource(teejMusic);
+                source.connect(analyser);
+                analyser.connect(audioContext.destination);
+                analyser.fftSize = 64;
+                const bufferLength = analyser.frequencyBinCount;
+                dataArray = new Uint8Array(bufferLength);
+                isMusicPlaying = true;
+                requestAnimationFrame(animateParticles);
+            }
+
+            // --- Function to handle URL Parameters ---
+            function handleUrlParams() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const name = urlParams.get('name');
+                const msg = urlParams.get('msg');
+                if (name) {
+                    nameInput.value = name;
+                    nameDisplay.textContent = name;
+                }
+                if (msg) {
+                    messageInput.value = msg;
+                    messageDisplay.textContent = msg;
+                }
+            }
+
+            // --- Function to Update Greeting Display ---
+            function updateGreeting() {
+                nameDisplay.textContent = nameInput.value || "Someone";
+                messageDisplay.textContent = messageInput.value || "Happy Happy Teej for you";
+            }
+            
+            // --- Celebration Effects (Particles, Flowers, etc.) ---
+            function createParticle(x, y) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 8 + 2;
+                const color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.background = color;
+                particle.style.boxShadow = `0 0 10px ${color}`;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particleContainer.appendChild(particle);
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 5 + 2;
+                let vx = Math.cos(angle) * velocity;
+                let vy = Math.sin(angle) * velocity;
+                let life = 100;
+                function animate() {
+                    life--;
+                    if (life <= 0) { particle.remove(); return; }
+                    vx *= 0.98; vy += 0.1;
+                    particle.style.transform = `translate(${vx * (100 - life) / 10}px, ${vy * (100 - life) / 10}px)`;
+                    particle.style.opacity = life / 100;
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+
+            function animateParticles() {
+                if (!isMusicPlaying) return;
+                analyser.getByteFrequencyData(dataArray);
+                let sum = dataArray.reduce((a, b) => a + b, 0);
+                let average = sum / dataArray.length;
+                if (average > 50) {
+                    const burstCount = Math.floor(average / 20);
+                    for (let i = 0; i < burstCount; i++) {
+                        createParticle(window.innerWidth * Math.random(), window.innerHeight * Math.random());
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            
+            function createFallingObject(type) {
+                const element = document.createElement('div');
+                if (type === 'flower') {
+                    const items = ['🌺', '💐', '🥀', '🌹', '🌸', '🌼', '🌻', '🌟', '🌈'];
+                    element.className = 'flower';
+                    element.innerHTML = items[Math.floor(Math.random() * items.length)];
+                    element.style.left = `${Math.random() * 100}vw`;
+                    element.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                    element.style.animationDelay = `${Math.random() * 5}s`;
+                    element.style.fontSize = `${Math.random() * 1 + 1}rem`;
+                } else if (type === 'balloon') {
+                    element.className = 'balloon';
+                    const size = Math.random() * 40 + 30;
+                    element.style.width = `${size}px`;
+                    element.style.height = `${size * 1.2}px`;
+                    element.style.backgroundColor = `hsla(${Math.random() * 360}, 100%, 50%, 0.7)`;
+                    element.style.left = `${Math.random() * 100}vw`;
+                    element.style.animationDuration = `${Math.random() * 8 + 10}s`;
+                    element.style.animationDelay = `${Math.random() * 10}s`;
+                }
+                fallingContainer.appendChild(element);
+                setTimeout(() => { element.remove(); }, 18000);
+            }
+
+            // --- Event Listeners ---
+            revealButton.addEventListener('click', () => {
+                landingScreen.style.opacity = '0';
+                setTimeout(() => { landingScreen.style.display = 'none'; }, 1500);
+                mainCelebration.style.visibility = 'visible';
+                mainCelebration.style.opacity = '1';
+                teejMusic.play();
+                setupAudioContext();
+                setInterval(() => createFallingObject('flower'), 800);
+                setInterval(() => createFallingObject('balloon'), 2000);
+            });
+
+            nameInput.addEventListener('input', updateGreeting);
+            messageInput.addEventListener('input', updateGreeting);
+
+            // WhatsApp Share button click
+            shareButton.addEventListener('click', () => {
+                const name = encodeURIComponent(nameInput.value || "Someone");
+                const msg = encodeURIComponent(messageInput.value || "Happy Happy Teej for you");
+                const pageUrl = `${window.location.origin}${window.location.pathname}?name=${name}&msg=${msg}`;
+                const whatsappMsg = encodeURIComponent(`${nameInput.value || "Someone"} has sent you a Teej wish! Check it out:\n\n${pageUrl}`);
+                const whatsappUrl = `https://api.whatsapp.com/send?text=${whatsappMsg}`;
+                window.open(whatsappUrl, '_blank');
+
+                // --- NEW LOGIC: Show the pop-up ad ---
+                // Clear previous ad content to ensure it reloads
+                newAdPlacement.innerHTML = '';
+                // Dynamically create and append the new ad script
+                const newAdScript = document.createElement('script');
+                newAdScript.type = 'text/javascript';
+                newAdScript.src = '//pl27186066.profitableratecpm.com/36/25/ab/3625ab16d3d9333d590e629ac2c04d78.js';
+                newAdPlacement.appendChild(newAdScript);
+                // Show the ad container
+                popupAdContainer.style.display = 'flex';
+            });
+
+            // Add event listener for the close button on the ad
+            closeAdButton.addEventListener('click', () => {
+                popupAdContainer.style.display = 'none';
+            });
+
+            // --- Initial Execution ---
+            handleUrlParams();
+        });
+    </script>
+
+</body>
+</html>
